@@ -6,6 +6,7 @@ import { LightModeStrip } from "./primitives/light-mode-panel";
 import { useI18n } from "@/lib/i18n";
 import { UdcDashboardPanel } from "./panels/dashboard.panel";
 import { AssistedIntake } from "@/components/assisted-intake";
+import { UdcNewIntakePanel } from "./panels/new-intake.panel";
 import { UdcOfflineQueuePanel } from "./panels/offline-queue.panel";
 import { UdcSyncCentrePanel } from "./panels/sync-centre.panel";
 import { UdcConflictDetailPanel } from "./panels/conflict-detail.panel";
@@ -119,7 +120,10 @@ export function UdcWorkspace({ role = "udc" }: { role?: string }) {
         </main>
       );
     }
-    if (view === "intake-new" || view === "intake") {
+    if (view === "intake-new") {
+      return <UdcNewIntakePanel role={role} />;
+    }
+    if (view === "intake") {
       return (
         <main id="udc-main" className={styles.page}>
           <AssistedIntake mode="udc" />
