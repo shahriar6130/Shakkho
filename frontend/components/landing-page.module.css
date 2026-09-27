@@ -1,0 +1,118 @@
+.page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: var(--s-12) var(--page-pad) var(--s-6);
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-12);
+  width: 100%;
+  max-width: 960px;
+  margin: auto;
+}
+
+.headerRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-6);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.title {
+  font-size: var(--t-title);
+  line-height: var(--leading-title);
+  font-weight: var(--weight-semibold);
+  letter-spacing: -0.01em;
+  color: var(--black);
+}
+
+.supporting {
+  font-size: var(--t-small);
+  line-height: var(--leading-small);
+  color: var(--gray);
+}
+
+.grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--s-4);
+}
+
+.cell {
+  display: contents;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-6);
+  min-height: 132px;
+  background: var(--glass-bg-strong);
+  border: var(--control-border);
+  border-radius: var(--control-radius);
+  color: var(--action-ink);
+  text-decoration: none;
+  transition:
+    background-color var(--motion-base) var(--ease),
+    border-color var(--motion-base) var(--ease),
+    color var(--motion-base) var(--ease),
+    box-shadow var(--motion-base) var(--ease),
+    transform var(--motion-base) var(--ease);
+}
+
+.card:hover {
+  background: var(--action-soft);
+  border-color: var(--primary-action);
+  transform: translateY(-1px);
+  box-shadow: var(--primary-shadow-soft);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--primary-action);
+  outline-offset: 2px;
+}
+
+.cardLabel {
+  font-size: var(--t-button);
+  font-weight: var(--weight-semibold);
+  color: var(--black);
+}
+
+.cardDesc {
+  font-size: var(--t-small);
+  line-height: var(--leading-small);
+  color: var(--gray);
+}
+
+.cardArrow {
+  position: absolute;
+  top: var(--s-4);
+  right: var(--s-4);
+  font-size: var(--t-button);
+  color: var(--primary-action);
+}
+
+.footer {
+  font-size: var(--t-small);
+  line-height: var(--leading-small);
+  color: var(--gray);
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
