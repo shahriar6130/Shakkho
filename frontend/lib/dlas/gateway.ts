@@ -43,6 +43,7 @@ import {
   type ValidationResult,
 } from "./schema";
 import { validateApplication } from "./validate";
+import { classifyIncident } from "./incident-taxonomy";
 import { normalizePhone, officeFor, REQUIRED_DOCS } from "./reference";
 import { legacyIdTaken, mirrorToLegacyStore } from "./legacy-bridge";
 
@@ -411,7 +412,13 @@ export const IntakeGateway = {
     const s = IntakeGateway.getSession(sessionId);
     const cat = s?.draft.matter.category;
     if (!s || !cat) return;
+    if (s.draft.applicant.identityDocumentUnavailable) {
+      for (const doc of s.draft.documents.filter((item) => item.type === "NID" && item.status !== "ATTACHED")) {
+        IntakeGateway.removeDocument(sessionId, doc.docId, tag.by);
+      }
+    }
     for (const type of REQUIRED_DOCS[cat]) {
+      if (type === "NID" && s.draft.applicant.identityDocumentUnavailable) continue;
       if (s.draft.documents.some((d) => d.type === type)) continue;
       IntakeGateway.attachDocument(
         sessionId,
@@ -471,7 +478,15 @@ export const IntakeGateway = {
       // Advisory routing — a recommendation, never a decision.
       const reasons: string[] = [];
       let priority: "NORMAL" | "HIGH" | "URGENT" = "NORMAL";
-      if (d.urgency.flags.includes("IMMEDIATE_DANGER") || d.urgency.flags.includes("DETENTION")) {
+      // Rule-based incident category from the applicant's own words (no question to the citizen).
+      const incident = classifyIncident({ matter: d.matter.category, summary: d.matter.summary }, now());
+      if (incident.red) {
+        priority = "URGENT";
+        reasons.push(`RED FLAG (rule): ${incident.rule}`);
+      }
+      if (priority === "URGENT") {
+        /* already urgent by rule */
+      } else if (d.urgency.flags.includes("IMMEDIATE_DANGER") || d.urgency.flags.includes("DETENTION")) {
         priority = "URGENT";
         reasons.push("Applicant reports immediate danger / detention");
       } else if (d.urgency.flags.length || d.urgency.selfReportedUrgent) {
@@ -515,6 +530,12 @@ export const IntakeGateway = {
         audit: [],
         review: null,
         lawyer: null,
+        staffCheck: null,
+        pathwayClassification: null,
+        incident,
+        mediation: null,
+        aiTriage: s.aiTriage ?? [],
+        agentHandoff: s.agentHandoff ?? null,
         closedAt: null,
         version: 1,
         createdAt: s.createdAt,
@@ -530,6 +551,7 @@ export const IntakeGateway = {
         action: "application.submitted",
         detail: { applicationId, channel: s.channel, sessionId: s.sessionId, valid: validation.valid },
       });
+      audit(db, record.audit, { actor: "system", role: "system", action: incident.red ? "incident.red_flagged" : "incident.classified", detail: { category: incident.category, subcategory: incident.subcategory, rule: incident.rule, keywords: incident.matched.map((m) => m.keyword), rulesVersion: incident.rulesVersion } });
 
       // ---- workflow tasks (humans decide) ----
       const mkTask = (type: TaskType, reason: string, hours: number, p: Task["priority"], role: Task["assignedRole"] = "DLAO"): Task => ({
@@ -557,6 +579,23 @@ export const IntakeGateway = {
       const pendingDocs = d.documents.filter((x) => x.status !== "ATTACHED");
       if (pendingDocs.length) {
         tasks.push({ ...mkTask("DOCUMENT_FOLLOW_UP", `${pendingDocs.length} document(s) pending`, 168, "NORMAL"), context: { docs: pendingDocs.map((x) => x.type) } });
+      }
+      if (d.applicant.identityDocumentUnavailable) {
+        tasks.push({
+          ...mkTask(
+            "LOCAL_IDENTITY_VERIFICATION",
+            "Applicant has no necessary identity document — sent to a local government representative for identity verification",
+            72,
+            "HIGH",
+            "LOCAL_GOVT_REPRESENTATIVE",
+          ),
+          status: "IN_PROGRESS",
+          context: {
+            verificationStatus: "SENT_TO_LOCAL_GOVT_REPRESENTATIVE",
+            district: d.applicant.district,
+            requestedAt: t,
+          },
+        });
       }
       if (d.filedBy.kind === "REPRESENTATIVE") {
         tasks.push({

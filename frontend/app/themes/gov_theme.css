@@ -1,0 +1,271 @@
+/* Premium blue/white glass theme.
+ *
+ * This remains the single active government theme. Legacy token names are
+ * compatibility aliases so existing components inherit the new visual
+ * language without changing routes, markup, or behavior.
+ */
+
+:root {
+  color-scheme: light;
+
+  --gov-light: var(--color-primary-soft);
+  --gov-green: var(--color-primary);
+  --gov-bright: #3b82f6;
+  --gov-green-hover: var(--color-primary-hover);
+  --gov-canvas: var(--color-bg);
+  --gov-muted: var(--color-text-secondary);
+  --gov-border: var(--color-border);
+
+  --black: var(--color-text);
+  --ink: var(--color-text);
+  --white: var(--color-surface-solid);
+  --off-white: var(--color-bg);
+  --gray: var(--color-text-secondary);
+  --line: var(--color-border);
+  --overlay: rgba(15, 23, 42, 0.34);
+  --red: var(--color-danger);
+  --yellow: var(--color-warning);
+  --green: var(--color-success);
+  --primary-action: var(--color-primary);
+  --primary-action-hover: var(--color-primary-hover);
+  --selection-bg: var(--color-primary-soft);
+  --selection-fg: var(--color-text);
+  --focus-color: var(--color-primary);
+  --color-link-normal: var(--color-primary);
+  --color-link-dark: var(--color-primary-hover);
+
+  --action-ink: var(--color-primary);
+  --action-soft: var(--color-primary-ultra-soft);
+  --badge-bg: var(--color-primary);
+  --badge-fg: var(--white);
+  --badge-on-dark-bg: var(--white);
+  --badge-on-dark-fg: var(--color-primary-hover);
+  --notification-glow: rgba(37, 99, 235, 0.12);
+  --notification-glow-strong: rgba(37, 99, 235, 0.18);
+  --notification-border: rgba(37, 99, 235, 0.28);
+  --notification-border-bright: rgba(37, 99, 235, 0.42);
+  --notification-border-rest: inset 0 0 0 1px var(--notification-edge, var(--notification-border)), 0 5px 18px var(--notification-glow);
+  --notification-border-peak: inset 0 0 0 1px var(--notification-edge, var(--notification-border-bright)), 0 7px 24px var(--notification-glow-strong);
+  --notification-glow-clear: rgba(37, 99, 235, 0);
+
+  --sidebar-bg: rgba(255, 255, 255, 0.72);
+  --sidebar-fg: var(--color-text);
+  --sidebar-muted: var(--color-text-muted);
+  --sidebar-border: var(--color-border);
+  --sidebar-hover-bg: rgba(219, 234, 254, 0.58);
+  --sidebar-active-bg: rgba(37, 99, 235, 0.10);
+  --sidebar-active-fg: var(--color-primary);
+  --sidebar-accent: var(--color-primary);
+  --sidebar-dark-bg: rgba(255, 255, 255, 0.72);
+  --sidebar-dark-fg: var(--color-text);
+  --sidebar-dark-muted: var(--color-text-muted);
+  --sidebar-dark-border: var(--color-border);
+  --sidebar-dark-hover: rgba(219, 234, 254, 0.58);
+  --sidebar-dark-active-bg: rgba(37, 99, 235, 0.10);
+  --sidebar-dark-active-fg: var(--color-primary);
+  --sidebar-dark-accent: var(--color-primary);
+
+  --status-active: var(--color-success);
+  --status-review: var(--color-warning);
+  --status-needs-action: var(--color-danger);
+  --status-resolved: var(--color-text-muted);
+  --status-pending: var(--color-warning);
+  --dlo-positive-ink: #15803d;
+  --dlo-danger-ink: var(--color-danger-dark);
+  --dlo-warning-ink: #b45309;
+  --dlo-disabled-ink: #94a3b8;
+  --udc-warning-ink: #b45309;
+  --udc-danger-ink: var(--color-danger-dark);
+
+  --surface-card: var(--glass-bg-strong);
+  --surface-card-border: var(--color-border);
+  --surface-card-lodge: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+  --surface-card-lodge-fg: var(--white);
+  --surface-card-lodge-accent: var(--white);
+  --bottom-nav-bg: var(--glass-bg-strong);
+  --bottom-nav-border: var(--color-border);
+  --control-border: 1px solid rgba(148, 163, 184, 0.30);
+  --theme-shadow: var(--glass-shadow-soft);
+  --theme-hero-start: var(--color-primary);
+  --theme-hero-end: var(--color-primary-hover);
+  --theme-hero-fill: linear-gradient(135deg, var(--theme-hero-start), var(--theme-hero-end));
+  --theme-hero-fg: var(--white);
+  --theme-hero-muted: rgba(255, 255, 255, 0.82);
+  --theme-solid-fill: var(--color-primary);
+  --theme-nav-active-ink: var(--color-primary);
+  --theme-nav-on-accent: var(--white);
+  --theme-nav-active-border: rgba(37, 99, 235, 0.14);
+  --theme-art-fill: var(--color-primary-ultra-soft);
+  --theme-art-fg: var(--color-text);
+  --theme-art-muted: var(--color-text-secondary);
+  --theme-art-filter: none;
+  --theme-photo-fg: var(--white);
+  --theme-photo-muted: rgba(255, 255, 255, 0.82);
+  --theme-accent-ink: var(--color-primary-hover);
+  --theme-feature-action-bg: var(--color-primary);
+  --theme-feature-action-fg: var(--white);
+  --theme-art-overlay: linear-gradient(180deg, rgba(15, 23, 42, .48) 0%, rgba(37, 99, 235, .06) 45%, rgba(15, 23, 42, .58) 100%);
+
+  --accent-citizen: var(--color-primary);
+  --accent-dlo: var(--color-primary);
+  --accent-lawyer: var(--color-primary);
+  --accent-udc: var(--color-primary);
+  --accent-admin: var(--color-primary);
+  --dlo-muted: var(--color-text-secondary);
+  --dlo-line: var(--color-border);
+  --dlo-hero-muted: #cbd5e1;
+  --dlo-chart-purple: #6366f1;
+  --dlo-chart-blue: var(--color-primary);
+  --dlo-chart-rose: #e11d48;
+  --dlo-chart-olive: #65a30d;
+  --dlo-chart-muted: #94a3b8;
+
+  --admin-sidebar-bg: var(--sidebar-bg);
+  --admin-sidebar-fg: var(--sidebar-fg);
+  --admin-sidebar-muted: var(--sidebar-muted);
+  --admin-sidebar-border: var(--sidebar-border);
+  --admin-sidebar-hover: var(--sidebar-hover-bg);
+  --admin-sidebar-active-bg: var(--sidebar-active-bg);
+  --admin-sidebar-active-fg: var(--sidebar-active-fg);
+  --admin-page-bg: var(--color-bg);
+  --admin-panel-bg: var(--color-surface-solid);
+  --admin-soft-bg: var(--color-primary-ultra-soft);
+  --admin-hero-bg: var(--color-primary);
+  --admin-hero-muted: var(--color-primary-soft);
+  --admin-ink: var(--color-text);
+  --admin-muted: var(--color-text-secondary);
+  --admin-line: var(--color-border);
+  --admin-accent: var(--color-primary);
+  --admin-accent-hover: var(--color-primary-hover);
+  --admin-danger: var(--color-danger-dark);
+
+  --on-black: var(--white);
+  --on-black-muted: rgba(255, 255, 255, 0.82);
+  --line-on-black: rgba(255, 255, 255, 0.34);
+  --lawmark-opacity: .82;
+  --grid-line: rgba(255, 255, 255, .1);
+  --gavel-head: #60a5fa;
+  --gavel-top: var(--white);
+  --gavel-band: var(--color-primary-hover);
+  --gavel-shadow: #1e3a8a;
+  --gavel-handle: #3b82f6;
+
+  --brand-primary: var(--color-primary-hover);
+  --brand-accent: var(--color-primary);
+  --brand-light-neutral: var(--color-bg);
+  --brand-dark-neutral: var(--color-text);
+  --brand-muted-neutral: var(--color-border);
+  --color-gov-green: var(--color-primary);
+  --color-gov-green-light: var(--color-primary-soft);
+  --color-gov-green-dark: var(--color-primary-hover);
+  --color-gov-red: var(--color-danger);
+  --color-gov-red-light: var(--color-danger-soft);
+  --color-gov-link: var(--color-primary);
+  --color-gov-link-dark: var(--color-primary-hover);
+  --color-gov-warning: var(--color-warning);
+  --color-gov-border: var(--color-border);
+}
+
+body {
+  border-top: 0;
+  color: var(--color-text);
+  background:
+    radial-gradient(circle at 15% 10%, rgba(59, 130, 246, .10), transparent 32%),
+    radial-gradient(circle at 85% 20%, rgba(96, 165, 250, .08), transparent 30%),
+    radial-gradient(circle at 55% 90%, rgba(191, 219, 254, .14), transparent 34%),
+    var(--color-bg);
+  background-attachment: fixed;
+}
+
+a:not([class]) {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .2em;
+}
+
+a:not([class]):hover { color: var(--color-primary-hover); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--color-primary); }
+
+:root body input:not([type="checkbox"]):not([type="radio"]),
+:root body select,
+:root body textarea {
+  border-color: rgba(148, 163, 184, .30);
+  border-radius: var(--control-radius);
+  background-color: rgba(255, 255, 255, .72);
+  color: var(--color-text);
+}
+
+:root body input:not([type="checkbox"]):not([type="radio"]):focus-visible,
+:root body select:focus-visible,
+:root body textarea:focus-visible {
+  border-color: var(--color-primary);
+  outline: 0;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
+}
+
+:root body button,
+:root body a,
+:root body input,
+:root body select,
+:root body textarea {
+  transition: background-color var(--motion-base) var(--ease), border-color var(--motion-base) var(--ease), color var(--motion-base) var(--ease), box-shadow var(--motion-base) var(--ease), transform var(--motion-base) var(--ease), opacity var(--motion-base) var(--ease);
+}
+
+:root body [role="dialog"],
+:root body [role="alertdialog"] {
+  background-color: var(--glass-bg-strong);
+  backdrop-filter: blur(var(--glass-blur-strong)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-strong)) saturate(140%);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  box-shadow: var(--glass-shadow-strong);
+}
+
+:root body [role="alertdialog"],
+:root body [class*="bannerErr"],
+:root body [class*="safetyBanner"],
+:root body [class*="failure"],
+:root body [class*="criticalAlert"] {
+  border-color: var(--color-danger-border);
+  color: var(--color-danger-dark);
+  background-color: rgba(254, 242, 242, .82);
+}
+
+@keyframes alertPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+  50% { box-shadow: 0 0 0 5px rgba(220, 38, 38, .12), 0 0 22px rgba(220, 38, 38, .18); }
+}
+
+@keyframes glassReveal {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root body main { animation: glassReveal 300ms var(--ease) both; }
+  :root body [role="dialog"] { animation: glassReveal 200ms var(--ease) both; }
+  :root body [role="alertdialog"],
+  :root body [class*="bannerErr"],
+  :root body [class*="safetyBanner"],
+  :root body [class*="failure"],
+  :root body [class*="escalated"],
+  :root body [class*="criticalAlert"] { animation: alertPulse 1.6s var(--ease) 2; }
+  @media (hover: hover) {
+    :root body button:enabled:hover { box-shadow: var(--glass-shadow-soft); }
+  }
+}
+
+@media (max-width: 640px) {
+  :root { --glass-blur: 12px; --glass-blur-strong: 16px; }
+  body { background-attachment: scroll; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root body [role="alertdialog"],
+  :root body [class*="bannerErr"],
+  :root body [class*="safetyBanner"],
+  :root body [class*="failure"],
+  :root body [class*="escalated"],
+  :root body [class*="criticalAlert"] { animation: none; }
+}

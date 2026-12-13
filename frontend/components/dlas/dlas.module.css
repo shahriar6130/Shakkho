@@ -135,7 +135,7 @@
 }
 
 .flowline span.flowOn {
-  background: var(--ink);
+  background: var(--theme-solid-fill, var(--ink));
   color: var(--white);
   border-color: var(--ink);
 }
@@ -217,7 +217,7 @@
 }
 
 .stepper li.stepActive {
-  background: var(--ink);
+  background: var(--theme-solid-fill, var(--ink));
   color: var(--white);
   border-color: var(--ink);
 }
@@ -235,6 +235,58 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Shared glass surfaces for intake doors, debug, and DLaS work areas. */
+.page { background: transparent; }
+
+.header {
+  position: sticky;
+  top: var(--s-3);
+  z-index: 20;
+  margin: var(--s-3) var(--s-4) 0;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-4);
+  background: var(--glass-bg-strong);
+  box-shadow: var(--glass-shadow-soft);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+}
+
+.door,
+.card,
+.receipt,
+.logItem,
+.transcript,
+.recordPanel {
+  background: var(--glass-bg-strong);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow-soft);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+}
+
+.door:hover {
+  border-color: var(--color-primary-border);
+  transform: translateY(-2px);
+  box-shadow: var(--glass-shadow);
+}
+
+.flowline span.flowOn,
+.stepper li.stepActive,
+.chip[aria-pressed="true"] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.noticeErr {
+  color: var(--color-danger-dark);
+  background: var(--color-danger-soft);
+  border-color: var(--color-danger-border);
+  border-left-color: var(--color-danger);
+}
+
+.noticeWarn { background: var(--color-warning-soft); }
+.noticeOk { background: var(--color-success-soft); }
 
 .full {
   grid-column: 1 / -1;
@@ -308,7 +360,7 @@
 }
 
 .chip[aria-pressed="true"] {
-  background: var(--ink);
+  background: var(--theme-solid-fill, var(--ink));
   color: var(--white);
   border-color: var(--ink);
 }
@@ -409,7 +461,7 @@
   font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.5;
-  background: var(--ink);
+  background: var(--theme-solid-fill, var(--ink));
   color: var(--off-white);
   border-radius: var(--r-3);
   padding: var(--s-4);
@@ -439,7 +491,7 @@
 .phone {
   width: 300px;
   max-width: 100%;
-  background: var(--ink);
+  background: var(--theme-solid-fill, var(--ink));
   border-radius: 28px;
   padding: var(--s-6) var(--s-4);
   color: var(--off-white);
@@ -571,7 +623,7 @@
 
 .lineUser {
   align-self: flex-end;
-  background: var(--ink);
+  background: var(--theme-solid-fill, var(--ink));
   color: var(--white);
   border-radius: var(--r-3);
   padding: var(--s-2) var(--s-3);
@@ -661,7 +713,7 @@
 }
 
 .badgeDark {
-  background: var(--ink);
+  background: var(--theme-solid-fill, var(--ink));
   color: var(--white);
   border-color: var(--ink);
 }
@@ -713,7 +765,7 @@
 }
 
 .pipeNow {
-  background: var(--ink);
+  background: var(--theme-solid-fill, var(--ink));
   color: var(--white);
   border-color: var(--ink);
 }

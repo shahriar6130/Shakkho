@@ -24,6 +24,11 @@
   flex-shrink: 0;
   overflow: hidden;
   font-family: var(--font-serif);
+  background: var(--sidebar-bg);
+  border-right: 1px solid var(--glass-border);
+  box-shadow: var(--sidebar-shadow);
+  backdrop-filter: blur(var(--glass-blur)) saturate(145%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(145%);
 }
 
 /* Dark citizen surface ------------------------------------------------ */
@@ -81,8 +86,8 @@
   /* Active main-section nav item: dark fill with yellow text + yellow
      left accent — matches .navItemSub and .channelItemActive so the
      whole sidebar reads as one design system. */
-  background: var(--sidebar-dark-bg);
-  color: var(--yellow);
+  background: var(--sidebar-dark-active-bg);
+  color: var(--theme-nav-active-ink, var(--yellow));
   font-weight: var(--weight-semibold);
 }
 
@@ -99,7 +104,7 @@
 
 .dark .navItemProminent {
   background: var(--yellow);
-  color: var(--sidebar-dark-bg);
+  color: var(--theme-nav-on-accent, var(--sidebar-dark-bg));
   font-weight: var(--weight-bold);
   min-height: 48px;
   padding: var(--s-3) var(--s-4);
@@ -107,7 +112,7 @@
 
 .dark .navItemProminent.navItemActive {
   background: var(--yellow);
-  color: var(--sidebar-dark-bg);
+  color: var(--theme-nav-on-accent, var(--sidebar-dark-bg));
 }
 
 .dark .navItemSub {
@@ -121,8 +126,8 @@
   /* Active sub-item: invert to a dark fill so the label reads on a
      light background instead of light-on-light. The yellow accent
      strip on the left still tells the eye which section is current. */
-  background: var(--sidebar-dark-bg);
-  color: var(--yellow);
+  background: var(--sidebar-dark-active-bg);
+  color: var(--theme-nav-active-ink, var(--yellow));
   font-weight: var(--weight-semibold);
 }
 
@@ -155,7 +160,7 @@
   padding: 0 6px;
   border-radius: 999px;
   background: var(--sidebar-dark-accent);
-  color: var(--sidebar-dark-bg);
+  color: var(--theme-nav-on-accent, var(--sidebar-dark-bg));
   font-size: 11px;
   font-weight: var(--weight-bold);
   display: inline-flex;
@@ -229,8 +234,8 @@
      bar on the left so it matches the rest of the dark sidebar's
      active treatment. The previous off-white background hid the
      off-white text — same fix as .navItemSub below. */
-  background: var(--sidebar-dark-bg);
-  color: var(--yellow);
+  background: var(--sidebar-dark-active-bg);
+  color: var(--theme-nav-active-ink, var(--yellow));
 }
 
 .dark .channelItemActive::before {
@@ -247,7 +252,7 @@
 .dark .channelItemActive .channelParties,
 .dark .channelItemActive .channelId,
 .dark .channelItemActive .channelNumber {
-  color: var(--yellow);
+  color: var(--theme-nav-active-ink, var(--yellow));
 }
 
 .dark .channelItemActive .channelParties {
@@ -268,7 +273,7 @@
 }
 
 .dark .channelItemActive .channelIcon {
-  color: var(--yellow);
+  color: var(--theme-nav-active-ink, var(--yellow));
 }
 
 .dark .channelBody {
@@ -333,7 +338,7 @@
   height: 36px;
   border-radius: 50%;
   background: var(--sidebar-dark-accent);
-  color: var(--sidebar-dark-bg);
+  color: var(--theme-nav-on-accent, var(--sidebar-dark-bg));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -362,7 +367,7 @@
 
 .dark .profileRole {
   font-size: 11px;
-  color: var(--white);
+  color: var(--sidebar-dark-fg);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   line-height: 1.2;
@@ -453,6 +458,52 @@
   background: var(--sidebar-bg);
   color: var(--sidebar-fg);
   border-right: 1px solid var(--sidebar-border);
+}
+
+/* Blue glass navigation overrides shared by every role. */
+.dark .navItemActive,
+.dark .navItemSub.navItemActive,
+.dark .channelItemActive,
+.legacy .legacySectionActive,
+.legacy .legacySubLinkActive,
+.legacy .legacyLinkActive {
+  background: var(--sidebar-active-bg);
+  color: var(--sidebar-active-fg);
+  border: 1px solid var(--color-primary-border-soft);
+  box-shadow: var(--active-shadow);
+}
+
+.dark .navItemActive::before,
+.dark .navItemSub.navItemActive::before,
+.dark .channelItemActive::before,
+.legacy .legacySectionActive::before,
+.legacy .legacySubLinkActive::before,
+.legacy .legacyLinkActive::before {
+  background: var(--color-primary);
+}
+
+.dark .navItemProminent,
+.dark .navItemProminent.navItemActive {
+  color: var(--white);
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+  border: 1px solid var(--color-primary-border);
+  box-shadow: var(--primary-shadow);
+}
+
+.dark .profilePanel,
+.legacy .legacyProfilePanel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+}
+
+.dark .kebabMenu,
+.legacy .legacyKebabMenu {
+  background: var(--glass-bg-strong);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(var(--glass-blur-strong)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--glass-blur-strong)) saturate(140%);
 }
 
 .legacy .brand {
@@ -757,7 +808,7 @@
 .dloSidebar .legacyLink:focus-visible,
 .dloSidebar .legacyKebabBtn:focus-visible,
 .dloSidebar .legacyKebabItem:focus-visible {
-  outline-color: var(--yellow);
+  outline-color: var(--sidebar-dark-accent);
 }
 .dloSidebar .navBadge {
   min-width: 24px;
@@ -776,6 +827,29 @@
 }
 .dloSidebar .legacyProfilePanel { padding: var(--s-4) var(--s-6); }
 .dloSidebar .legacyProfileAvatar { border-radius: var(--r-2); }
+
+/* Admin uses the same dependable hash navigation with its own red identity. */
+.adminSidebar {
+  --sidebar-bg: var(--admin-sidebar-bg);
+  --sidebar-fg: var(--admin-sidebar-fg);
+  --sidebar-muted: var(--admin-sidebar-muted);
+  --sidebar-border: var(--admin-sidebar-border);
+  --sidebar-hover-bg: var(--admin-sidebar-hover);
+  --sidebar-active-bg: var(--admin-sidebar-active-bg);
+  --sidebar-active-fg: var(--admin-sidebar-active-fg);
+}
+.adminSidebar .brand { padding: var(--s-8) var(--s-6) var(--s-6); }
+.adminSidebar .brand > span {
+  background: var(--admin-hero-bg);
+  border: 1px solid var(--admin-sidebar-border);
+}
+.adminSidebar .nav { padding: var(--s-8) var(--s-4); }
+.adminSidebar .legacyList { gap: var(--s-2); }
+.adminSidebar .legacyLink { min-height: 46px; padding: var(--s-3) var(--s-4); border: 1px solid transparent; font-size: var(--t-small); line-height: var(--leading-small); }
+.adminSidebar .legacyLink:hover { border-color: var(--admin-sidebar-border); }
+.adminSidebar .legacyLinkActive { border-color: var(--theme-nav-active-border, var(--admin-sidebar-active-bg)); box-shadow: none; }
+.adminSidebar .legacyLinkActive::before { display: none; }
+.adminSidebar .legacyLink:focus-visible { outline-color: var(--admin-sidebar-fg); }
 
 /* Legacy profile panel — pinned to the bottom of the dark sidebar so
    the operator always sees who they are signed in as. Sits after the
@@ -1047,40 +1121,56 @@
 .dloSidebar:lang(en) * {
   font-family: var(--font-serif);
 }
-/* New notifications: the Notifications item glows until they are read. */
+/* Counts remain readable on both the light navigation and active green item. */
 .navItemGlow {
   position: relative;
-  box-shadow: inset 0 0 0 1px rgba(244, 196, 48, 0.55);
-  background: rgba(244, 196, 48, 0.08);
-  animation: navGlow 1.8s ease-in-out infinite;
+  box-shadow: var(--notification-border-rest);
+  animation: none;
 }
 
-.navBadgeGlow {
-  background: var(--yellow) !important;
-  color: var(--ink) !important;
-  box-shadow: 0 0 0 0 rgba(244, 196, 48, 0.7);
-  animation: badgePulse 1.8s ease-out infinite;
+.dark .navBadgeGlow,
+.legacy .navBadgeGlow {
+  animation: none;
+  background: var(--badge-bg);
+  color: var(--badge-fg);
 }
 
+.dark .navItemActive .navBadge,
+.dark .navItemProminent .navBadge,
+.legacy .legacyLinkActive .navBadge {
+  background: var(--badge-on-dark-bg);
+  color: var(--badge-on-dark-fg);
+}
+
+.dark .navItemActive::before {
+  background: var(--sidebar-dark-active-fg);
+}
+
+/* A light inner edge stays visible when the notification is selected. */
+.dark .navItemActive.navItemGlow,
+.legacy .legacyLinkActive.navItemGlow {
+  --notification-edge: var(--white);
+}
+
+/* Pulse the border and outer halo without changing the reading surface. */
 @keyframes navGlow {
-  0%,
-  100% {
-    box-shadow: inset 0 0 0 1px rgba(244, 196, 48, 0.35), 0 0 0 0 rgba(244, 196, 48, 0);
+  0%, 100% {
+    box-shadow: var(--notification-border-rest);
   }
   50% {
-    box-shadow: inset 0 0 0 1px rgba(244, 196, 48, 0.9), 0 0 14px 2px rgba(244, 196, 48, 0.35);
+    box-shadow: var(--notification-border-peak);
   }
 }
 
 @keyframes badgePulse {
-  to {
-    box-shadow: 0 0 0 8px rgba(244, 196, 48, 0);
-  }
+  from { box-shadow: 0 0 0 0 var(--notification-glow); }
+  to { box-shadow: 0 0 0 8px var(--notification-glow-clear); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .navItemGlow,
-  .navBadgeGlow {
+  .dark .navBadgeGlow,
+  .legacy .navBadgeGlow {
     animation: none;
   }
 }

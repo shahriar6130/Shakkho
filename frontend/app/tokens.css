@@ -6,6 +6,49 @@
  * ------------------------------------------------------------------ */
 
 :root {
+  /* Premium blue/white product palette. Keep these semantic names as the
+     source of truth; legacy aliases below exist for older components. */
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-soft: #dbeafe;
+  --color-primary-ultra-soft: #eff6ff;
+  --color-primary-border: rgba(37, 99, 235, 0.24);
+  --color-primary-border-soft: rgba(37, 99, 235, 0.12);
+  --color-bg: #f6f9fc;
+  --color-surface: rgba(255, 255, 255, 0.70);
+  --color-surface-solid: #ffffff;
+  --color-text: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748b;
+  --color-border: rgba(148, 163, 184, 0.22);
+  --color-border-strong: rgba(100, 116, 139, 0.32);
+  --color-danger: #dc2626;
+  --color-danger-dark: #b91c1c;
+  --color-danger-soft: #fef2f2;
+  --color-danger-border: rgba(220, 38, 38, 0.25);
+  --color-danger-shadow: rgba(220, 38, 38, 0.16);
+  --color-success: #16a34a;
+  --color-success-soft: #f0fdf4;
+  --color-warning: #d97706;
+  --color-warning-soft: #fffbeb;
+  --color-warning-border: rgba(217, 119, 6, 0.28);
+  --control-bg: rgba(255, 255, 255, 0.72);
+  --focus-ring-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  --primary-shadow-soft: 0 6px 16px rgba(37, 99, 235, 0.18);
+  --primary-shadow: 0 9px 22px rgba(37, 99, 235, 0.24);
+  --active-shadow: 0 7px 20px rgba(37, 99, 235, 0.08);
+  --sidebar-shadow: 10px 0 36px rgba(15, 23, 42, 0.07);
+  --ambient-gradient-corner: radial-gradient(circle at 90% 8%, rgba(59, 130, 246, 0.09), transparent 30%);
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-bg-soft: rgba(255, 255, 255, 0.48);
+  --glass-bg-strong: rgba(255, 255, 255, 0.78);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --glass-shadow: 0 12px 40px rgba(15, 23, 42, 0.08), 0 2px 8px rgba(15, 23, 42, 0.04);
+  --glass-shadow-soft: 0 8px 24px rgba(15, 23, 42, 0.055), 0 1px 4px rgba(15, 23, 42, 0.035);
+  --glass-shadow-strong: 0 24px 80px rgba(15, 23, 42, 0.18), 0 4px 16px rgba(15, 23, 42, 0.08);
+  --glass-blur: 20px;
+  --glass-blur-strong: 24px;
+
   /* Color */
   --black: #000000;
   --white: #ffffff;
@@ -17,6 +60,43 @@
   --red: #e53935;
   --yellow: #f4c430;
   --green: #16a34a;
+  --primary-action: var(--black);
+  --primary-action-hover: var(--ink);
+  --selection-bg: var(--black);
+  --selection-fg: var(--white);
+
+  /* Paired control/notification colors: never infer foreground from accent. */
+  --action-ink: #02712b;
+  --action-soft: #e6fbd9;
+  --badge-bg: #02712b;
+  --badge-fg: var(--white);
+  --badge-on-dark-bg: var(--white);
+  --badge-on-dark-fg: #02712b;
+  --notification-glow: rgba(3, 133, 51, 0.18);
+  --notification-glow-strong: rgba(3, 166, 62, 0.55);
+  --notification-border: #038533;
+  --notification-border-bright: #05a53f;
+  --notification-border-rest: inset 0 0 0 2px var(--notification-edge, var(--notification-border)), 0 0 8px var(--notification-glow);
+  --notification-border-peak: inset 0 0 0 2px var(--notification-edge, var(--notification-border-bright)), 0 0 0 2px var(--notification-glow-strong), 0 0 18px 4px var(--notification-glow-strong);
+  --notification-glow-clear: rgba(3, 133, 51, 0);
+
+  /* Brand color tokens per specification */
+  --brand-primary: #003366;       /* Primary (Brand Authority) - Deep Navy Blue */
+  --brand-accent: #0076D6;        /* Action Accent - Accessible Blue */
+  --brand-light-neutral: #F8F9FA; /* Light Neutral (60% Space) - Off-White / Soft Gray */
+  --brand-dark-neutral: #1A202C;  /* Dark Neutral (Text) - Charcoal Black */
+  --brand-muted-neutral: #E2E8F0; /* Muted Neutral - Border Gray */
+
+  /* Bangladesh National Web Portal inspired tokens */
+  --color-gov-green: #00A63E;
+  --color-gov-green-light: #2DAB5B;
+  --color-gov-green-dark: #008532;
+  --color-gov-red: #DC2626;
+  --color-gov-red-light: #FEF2F2;
+  --color-gov-link: #1568b2;
+  --color-gov-link-dark: #1b81dd;
+  --color-gov-warning: #FF6600;
+  --color-gov-border: #d0d0d0;
 
   /* Type */
   /* --font-playfair and --font-bengali are injected by next/font in layout.tsx */
@@ -55,6 +135,7 @@
   --s-2: 8px;
   --s-3: 12px;
   --s-4: 16px;
+  --s-5: 20px;
   --s-6: 24px;
   --s-8: 32px;
   --s-12: 48px;
@@ -64,9 +145,9 @@
   /* Radius */
   --r-0: 0;
   --r-1: 2px;
-  --r-2: 4px;
-  --r-3: 6px;
-  --r-4: 8px;
+  --r-2: 10px;
+  --r-3: 14px;
+  --r-4: 18px;
 
   /* Layout */
   --page-max: 1280px;
@@ -145,6 +226,24 @@
   --udc-warning-ink: #7c4a06;
   --udc-danger-ink: #8b2925;
   --accent-admin: #7c3aed;
+  --admin-sidebar-bg: #641f24;
+  --admin-sidebar-fg: #fff8f6;
+  --admin-sidebar-muted: #e7bdba;
+  --admin-sidebar-border: #8d3b41;
+  --admin-sidebar-hover: #772a30;
+  --admin-sidebar-active-bg: #fff1ee;
+  --admin-sidebar-active-fg: #641f24;
+  --admin-page-bg: #f8e9e7;
+  --admin-panel-bg: #fff8f6;
+  --admin-soft-bg: #f4deda;
+  --admin-hero-bg: #7a2028;
+  --admin-hero-muted: #f0c8c4;
+  --admin-ink: #5d1820;
+  --admin-muted: #87575c;
+  --admin-line: #d8aaa8;
+  --admin-accent: #a52b35;
+  --admin-accent-hover: #86212a;
+  --admin-danger: #7f1721;
 
   /* Icon */
   --icon: 28px;
@@ -159,16 +258,17 @@
   /* Controls */
   --control-pad-y: 12px;
   --control-pad-x: 14px;
-  --control-radius: var(--r-2);
+  --control-radius: 11px;
   --control-border: 1px solid var(--line);
 
   /* Focus */
   --focus-width: 2px;
+  --focus-color: var(--black);
 
   /* Motion */
   --motion-fast: 150ms;
   --motion-base: 200ms;
-  --ease: ease;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* Bottom nav (mobile citizen) */
   --bottom-nav-height: 64px;

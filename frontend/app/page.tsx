@@ -1,6 +1,5 @@
-import { SignInPortal } from "@/components/sign-in-portal";
-import { getRole } from "@/lib/roles";
+import { LandingPage } from "@/components/landing-page";
 
-export default function CitizenSignIn() {
-  return <SignInPortal role={getRole("citizen")} />;
+export default function Home() {
+  return <LandingPage />;
 }

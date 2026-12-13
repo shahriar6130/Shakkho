@@ -16,6 +16,9 @@
     height: var(--bottom-nav-height);
     background: var(--bottom-nav-bg);
     border-top: 1px solid var(--bottom-nav-border);
+    box-shadow: 0 -8px 30px var(--notification-glow);
+    backdrop-filter: blur(var(--glass-blur)) saturate(140%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(140%);
     display: grid;
     grid-template-columns: repeat(5, 1fr);
     align-items: stretch;
@@ -43,7 +46,7 @@
 }
 
 .tab:hover {
-  color: var(--ink);
+  color: var(--action-ink);
   background: var(--off-white);
 }
 
@@ -65,12 +68,12 @@
 }
 
 .tabActive {
-  color: var(--ink);
+  color: var(--action-ink);
   font-weight: var(--weight-bold);
 }
 
 .tabActive .icon {
-  color: var(--yellow);
+  color: var(--color-primary);
 }
 
 .tabActive::before {
@@ -81,15 +84,17 @@
   transform: translateX(-50%);
   width: 24px;
   height: 3px;
-  background: var(--yellow);
+  background: var(--color-primary);
   border-radius: 0 0 2px 2px;
 }
 /* New notifications / documents needed: glow until seen. */
 .iconGlow {
   position: relative;
-  color: var(--ink);
+  color: var(--action-ink);
   border-radius: 999px;
-  animation: tabGlow 1.8s ease-in-out infinite;
+  animation: none;
+  background: var(--action-soft);
+  box-shadow: 0 0 12px var(--notification-glow);
 }
 
 .badge {
@@ -100,8 +105,8 @@
   height: 18px;
   padding: 0 5px;
   border-radius: 999px;
-  background: var(--yellow);
-  color: var(--ink);
+  background: var(--badge-bg);
+  color: var(--badge-fg);
   font-size: 11px;
   font-weight: var(--weight-bold);
   line-height: 18px;
@@ -116,18 +121,18 @@
   height: 9px;
   border-radius: 999px;
   background: var(--red);
-  box-shadow: 0 0 0 2px var(--bottom-nav-bg, #fff);
+  box-shadow: 0 0 0 2px var(--bottom-nav-bg);
 }
 
 @keyframes tabGlow {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(244, 196, 48, 0);
+    box-shadow: 0 0 0 0 var(--notification-glow-clear);
     background: transparent;
   }
   50% {
-    box-shadow: 0 0 12px 4px rgba(244, 196, 48, 0.45);
-    background: rgba(244, 196, 48, 0.18);
+    box-shadow: 0 0 12px 4px var(--notification-glow);
+    background: var(--action-soft);
   }
 }
 

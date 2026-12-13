@@ -6,7 +6,7 @@
  *  localStorage["dlas.db.v1"] via LawyerService — nothing hardcoded.
  *
  *  Hash routes:  #overview · #intake · #cases[/<APP-ID>] · #notifications ·
- *                #attendance · #reports · #calendar
+ *                #attendance · #reports · #calendar · #hearings
  *  (#case/<APP-ID> and #assigned are kept as aliases.)
  * ------------------------------------------------------------------ */
 
@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Button } from "@/components/button";
+import { AiSummary } from "@/components/dlas/ai-summary";
 import { DocViewButton } from "@/components/dlas/doc-viewer";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -22,6 +23,9 @@ import {
   LawyerAuth,
   LawyerContactService,
   LawyerService,
+  activeRedFlag,
+  countedDeclines,
+  useCurrentLawyer,
   dayKey,
   useLawyerNotifications,
   MATTERS,
@@ -46,14 +50,14 @@ import {
 import styles from "@/components/dlas/dlas.module.css";
 import ui from "@/components/dlao/dlao.module.css";
 
-type View = { kind: "overview" | "intake" | "notifications" | "attendance" | "reports" | "calendar" } | { kind: "cases"; open: string | null };
+type View = { kind: "overview" | "intake" | "notifications" | "attendance" | "reports" | "calendar" | "hearings" } | { kind: "cases"; open: string | null };
 
 function parseHash(h: string): View {
   const raw = h.replace(/^#/, "");
   if (raw.startsWith("case/")) return { kind: "cases", open: decodeURIComponent(raw.slice(5)) };
   if (raw.startsWith("cases/")) return { kind: "cases", open: decodeURIComponent(raw.slice(6)) };
   if (raw === "cases" || raw === "assigned") return { kind: "cases", open: null };
-  if (raw === "intake" || raw === "notifications" || raw === "attendance" || raw === "reports" || raw === "calendar") return { kind: raw };
+  if (raw === "intake" || raw === "notifications" || raw === "attendance" || raw === "reports" || raw === "calendar" || raw === "hearings") return { kind: raw };
   return { kind: "overview" };
 }
 
@@ -170,6 +174,8 @@ export function LawyerWorkspace() {
         <Reports />
       ) : view.kind === "calendar" ? (
         <Calendar />
+      ) : view.kind === "hearings" ? (
+        <AllHearings />
       ) : (
         <Overview />
       )}
@@ -187,6 +193,7 @@ function Overview() {
     ["reports", w.overdue.length, tx("প্রতিবেদন দেরি", "Updates overdue"), w.overdue.length ? "err" : "neutral"],
     ["reports", w.due.length, tx("প্রতিবেদন বাকি", "Updates due"), w.due.length ? "warn" : "neutral"],
     ["calendar", w.upcoming.length, tx("আসন্ন শুনানি", "Upcoming hearings"), "neutral"],
+    ["hearings", w.upcoming.length + w.due.length + w.overdue.length + w.reported.length, tx("সব শুনানি", "All hearings"), "neutral"],
     ["cases", w.accepted.length, tx("চলমান মামলা", "Active cases"), "neutral"],
   ];
   type Action = { key: string; tone: Tone; title: string; sub: string; href: string; at: string };
@@ -199,6 +206,7 @@ function Overview() {
   return (
     <>
       <h1 className={styles.title}>{tx("আজকের কাজ", "Today's work")}</h1>
+      <DeclineStanding />
       {(w.me?.contacts ?? [])
         .filter((c) => c.kind === "SUMMONS" && (c.status === "SENT" || c.status === "ACKNOWLEDGED"))
         .map((c) => (
@@ -289,14 +297,16 @@ function AttendanceCard() {
           <div style={{ fontSize: "var(--t-sub)", fontWeight: 600 }}>{new Intl.DateTimeFormat(lang === "bn" ? "bn-BD" : "en-GB", { weekday: "long", day: "numeric", month: "long" }).format(new Date(w.now || 0))}</div>
           <div className={styles.hint}>
             {today
-              ? tx(`রেকর্ড: ${today.status === "PRESENT" ? "উপস্থিত" : "অনুপস্থিত"} · ${formatDateTime(today.at, "bn")}`, `Registered: ${today.status === "PRESENT" ? "present" : "absent"} · ${formatDateTime(today.at, "en")}`)
+              ? tx(`রেকর্ড: ${today.status === "PRESENT" ? "উপস্থিত" : "অনুপস্থিত"} · ${formatDateTime(today.at, "bn")}${today.method === "BIOMETRIC_SIMULATED" ? " · বায়োমেট্রিক (সিমুলেটেড)" : ""}`, `Registered: ${today.status === "PRESENT" ? "present" : "absent"} · ${formatDateTime(today.at, "en")}${today.method === "BIOMETRIC_SIMULATED" ? " · biometric (simulated)" : ""}`)
               : tx("এখনো দেওয়া হয়নি — মামলা বণ্টনে উপস্থিতি গণনা হয়।", "Not registered yet — attendance counts when cases are assigned.")}
           </div>
         </div>
         <div style={{ display: "flex", gap: "var(--s-3)" }}>
-          <button type="button" className={ui.option} aria-pressed={today?.status === "PRESENT"} onClick={() => mark("PRESENT")} style={{ minWidth: 130, alignItems: "center", ...(today?.status === "PRESENT" ? { background: "var(--green)", color: "white", borderColor: "var(--green)" } : {}) }}>
-            <span className={ui.optionTitle}>✓ {tx("উপস্থিত", "Present")}</span>
-          </button>
+          {/* Present is registered on the (simulated) biometric scanner — press and hold 2 s at /lawyer/biometric */}
+          <a href="/lawyer/biometric" className={ui.option} style={{ minWidth: 170, alignItems: "center", textDecoration: "none", color: "inherit", ...(today?.status === "PRESENT" ? { background: "var(--green)", color: "white", borderColor: "var(--green)" } : {}) }}>
+            <span className={ui.optionTitle}>🖐 {today?.status === "PRESENT" ? tx("উপস্থিত", "Present") : tx("বায়োমেট্রিক উপস্থিতি", "Biometric check-in")}</span>
+            <span style={{ fontSize: 11, opacity: 0.85 }}>{tx("২ সেকেন্ড চেপে ধরুন · সিমুলেটেড", "hold 2 s · simulated")}</span>
+          </a>
           <button type="button" className={ui.option} aria-pressed={today?.status === "ABSENT"} onClick={() => mark("ABSENT")} style={{ minWidth: 130, alignItems: "center", ...(today?.status === "ABSENT" ? { background: "var(--red)", color: "white", borderColor: "var(--red)" } : {}) }}>
             <span className={ui.optionTitle}>✗ {tx("অনুপস্থিত", "Absent")}</span>
           </button>
@@ -457,6 +467,7 @@ function Intake() {
   return (
     <>
       <h1 className={styles.title}>{tx("মামলা গ্রহণ", "Case intake")}</h1>
+      <DeclineStanding />
       <p className={styles.lead}>
         {tx(
           "জেলা অফিস আপনাকে যে মামলা দিতে চায় তা এখানে আসে। বিস্তারিত দেখে গ্রহণ করুন, অথবা কারণসহ প্রত্যাখ্যান করুন — তখন ইঞ্জিন তালিকার পরের আইনজীবীকে পাঠাবে।",
@@ -559,6 +570,39 @@ function MyCases({ open }: { open: string | null }) {
   );
 }
 
+/** Red flag / decline count for the logged-in lawyer. `compact` = one line under the decline form. */
+function DeclineStanding({ compact }: { compact?: boolean }) {
+  const { lang, tx } = useTx();
+  const db = useDlasDb();
+  const me = useCurrentLawyer();
+  const rules = useLawyerRules();
+  if (!me) return null;
+  const flag = activeRedFlag(me);
+  const n = countedDeclines(db, me).length;
+  const limit = rules.declinesBeforeRedFlag;
+  if (flag)
+    return (
+      <Banner tone="err" icon="🚩">
+        <strong>{tx("আপনাকে লাল পতাকা দেওয়া হয়েছে", "You are red-flagged")}</strong> — {tx(`${flag.declines.length}টি মামলার প্রস্তাব প্রত্যাখ্যান (সীমা ${flag.threshold}) · ${formatDateTime(flag.raisedAt, lang)}। ডিএলএও পর্যালোচনা না করা পর্যন্ত ইঞ্জিন আপনাকে তালিকার শেষে রাখবে।`, `${flag.declines.length} case offers declined (limit ${flag.threshold}) · ${formatDateTime(flag.raisedAt, lang)}. Until the DLAO reviews it, the engine lists you after other lawyers.`)}
+      </Banner>
+    );
+  if (compact)
+    return (
+      <p className={styles.hint} style={{ color: n + 1 >= limit ? "var(--red)" : undefined }}>
+        {n + 1 >= limit
+          ? tx(`এটি হবে আপনার ${n + 1}তম প্রত্যাখ্যান — ${limit}টিতে লাল পতাকা দেওয়া হয় এবং ডিএলএও জানতে পারেন।`, `This will be decline ${n + 1} of ${limit} — at ${limit} you are red-flagged and the DLAO is alerted.`)
+          : tx(`প্রত্যাখ্যাত প্রস্তাব: ${n}/${limit} (সীমায় পৌঁছালে লাল পতাকা)`, `Declined offers so far: ${n} of ${limit} (red flag at the limit)`)}
+      </p>
+    );
+  if (n > 0 && n >= limit - 2)
+    return (
+      <Banner tone="warn" icon="!">
+        {tx(`আপনি ${n}/${limit}টি প্রস্তাব প্রত্যাখ্যান করেছেন — ${limit}টিতে লাল পতাকা দেওয়া হবে।`, `You have declined ${n} of ${limit} offers — at ${limit} you will be red-flagged for DLAO review.`)}
+      </Banner>
+    );
+  return null;
+}
+
 function OfferCard({ a, s }: { a: ApplicationRecord; s: LawyerAssignment }) {
   const { lang, tx } = useTx();
   const [declining, setDeclining] = useState(false);
@@ -630,6 +674,7 @@ function OfferCard({ a, s }: { a: ApplicationRecord; s: LawyerAssignment }) {
             <span className={styles.label}>{tx("প্রত্যাখ্যানের কারণ (কমপক্ষে ১০ অক্ষর) — মামলাটি তালিকার পরের আইনজীবীর কাছে যাবে", "Reason for declining (at least 10 characters) — the case goes to the next lawyer on the shortlist")}</span>
             <textarea className={styles.textarea} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={tx("যেমন: স্বার্থের সংঘাত / একই দিনে অন্য শুনানি", "e.g. conflict of interest / clashing hearing")} />
           </label>
+          <DeclineStanding compact />
           <div className={styles.actions} style={{ marginTop: "var(--s-2)" }}>
             <Button variant="destructive" disabled={reason.trim().length < 10} onClick={() => run(() => LawyerService.decline(a.applicationId, reason))}>
               {tx("প্রত্যাখ্যান করুন", "Decline")}
@@ -714,6 +759,7 @@ function UpdateSummary({ u }: { u: HearingUpdate }) {
       <Tag tone={u.attendance === "ATTENDED" ? "ok" : u.attendance === "NOT_ATTENDED" ? "err" : "neutral"}>{pretty(u.attendance)}</Tag>
       <Tag>{pretty(u.outcome)}</Tag>
       {u.late ? <Tag tone="err">{tx("দেরিতে", "Late")}</Tag> : <Tag tone="ok">{tx("সময়মতো", "On time")}</Tag>}
+      {u.beforeHearing ? <Tag tone="warn" title={tx("প্রোটোটাইপ: শুনানির তারিখের আগেই প্রতিবেদন", "Prototype: reported before the hearing date")}>{tx("তারিখের আগে (প্রোটোটাইপ)", "Before hearing date (prototype)")}</Tag> : null}
       <Tag title={tx("আইনজীবীর নিজস্ব প্রতিবেদন", "Self-reported by the lawyer")}>{tx("আইনজীবীর প্রতিবেদন", "Lawyer reported")}</Tag>
       <span className={ui.sub}>
         {u.note}
@@ -834,6 +880,9 @@ function Calendar() {
   return (
     <>
       <h1 className={styles.title}>{tx("শুনানির সময়সূচি", "Hearing schedule")}</h1>
+      <div className={ui.bar} style={{ marginBottom: "var(--s-4)" }}>
+        <Button onClick={() => { window.location.hash = "hearings"; }}>{tx("সব শুনানি — উপস্থিতি ও প্রতিবেদন →", "All hearings — attend & report →")}</Button>
+      </div>
       <section className={ui.main} style={{ marginBottom: "var(--s-6)" }}>
         <div className={ui.sectionHead}>
           {tx("আসন্ন", "Upcoming")} ({upcoming.length})
@@ -848,6 +897,117 @@ function Calendar() {
           {list(past)}
         </section>
       ) : null}
+    </>
+  );
+}
+
+/* ------------------------------ all hearings ------------------------------ */
+
+/** PROTOTYPE: a future hearing can be attended/reported now, so the whole flow can be walked through. Marked on the record. */
+function EarlyReport({ a, hearing }: { a: ApplicationRecord; hearing: Hearing }) {
+  const { lang, tx } = useTx();
+  const [open, setOpen] = useState(false);
+  if (!open) {
+    return (
+      <button type="button" className={ui.textBtn} onClick={() => setOpen(true)}>
+        {tx("▶ এখন উপস্থিত হন ও প্রতিবেদন দিন (প্রোটোটাইপ)", "▶ Attend now & report (prototype)")}
+      </button>
+    );
+  }
+  return (
+    <div style={{ marginTop: "var(--s-2)" }}>
+      <Banner tone="warn" icon="⏩">
+        {tx(
+          `প্রোটোটাইপ: এই শুনানি ${formatDateTime(hearing.at, lang)}-এ। প্রদর্শনের জন্য আগেই প্রতিবেদন দেওয়া যায় — রেকর্ডে "তারিখের আগে" চিহ্ন ও অডিট থাকবে।`,
+          `Prototype: this hearing is on ${formatDateTime(hearing.at, lang)}. You can report it early for the demo — the record and audit mark it "before hearing date".`,
+        )}
+      </Banner>
+      <UpdateForm a={a} hearing={hearing} />
+      <button type="button" className={ui.textBtn} onClick={() => setOpen(false)}>
+        {tx("বাতিল", "Cancel")}
+      </button>
+    </div>
+  );
+}
+
+function AllHearings() {
+  const { lang, tx } = useTx();
+  const w = useLawyerWork();
+  type Filter = "ALL" | "UPCOMING" | "TO_REPORT" | "REPORTED";
+  const [filter, setFilter] = useState<Filter>("ALL");
+  const [open, setOpen] = useState<string | null>(null);
+  const all = [...w.upcoming, ...w.due, ...w.overdue, ...w.reported].sort((x, y) => x.h.at.localeCompare(y.h.at));
+  const match = (st: HearingState) => filter === "ALL" || (filter === "UPCOMING" ? st === "UPCOMING" : filter === "REPORTED" ? st === "REPORTED" : st === "UPDATE_DUE" || st === "OVERDUE");
+  const shown = all.filter((x) => match(x.state));
+  const counts: [Filter, string, number][] = [
+    ["ALL", tx("সব", "All"), all.length],
+    ["UPCOMING", tx("আসন্ন", "Upcoming"), w.upcoming.length],
+    ["TO_REPORT", tx("প্রতিবেদন বাকি", "To report"), w.due.length + w.overdue.length],
+    ["REPORTED", tx("প্রতিবেদন দেওয়া", "Reported"), w.reported.length],
+  ];
+  return (
+    <>
+      <h1 className={styles.title}>{tx("সব শুনানি", "All hearings")}</h1>
+      <p className={styles.lead}>
+        {tx("আপনার সব মামলার প্রতিটি শুনানি — আগের ও আসন্ন। যেকোনো শুনানিতে উপস্থিতি ও ফলাফল জানাতে পারেন।", "Every hearing across your cases — past and upcoming. Record attendance and the outcome for any of them.")}
+      </p>
+      <Banner tone="warn" icon="⏩">
+        {tx("প্রোটোটাইপ: আসন্ন শুনানিও এখনই রিপোর্ট করা যায়, যাতে পুরো প্রবাহ দেখানো যায়। এমন প্রতিবেদনে “তারিখের আগে (প্রোটোটাইপ)” চিহ্ন ও অডিট থাকে।", "Prototype: upcoming hearings can be reported now so the full flow can be demonstrated. Such reports are tagged “Before hearing date (prototype)” and audited.")}
+      </Banner>
+      <div className={ui.bar} role="tablist" style={{ margin: "var(--s-4) 0" }}>
+        {counts.map(([k, l, n]) => (
+          <Button key={k} variant={filter === k ? undefined : "secondary"} aria-pressed={filter === k} onClick={() => setFilter(k)}>
+            {l} ({n})
+          </Button>
+        ))}
+      </div>
+      {shown.length === 0 ? (
+        <p className={styles.hint}>{all.length ? tx("এই ফিল্টারে কোনো শুনানি নেই।", "No hearings under this filter.") : tx("এখনো কোনো শুনানি নেই — মামলার পাতায় শুনানি যোগ করুন।", "No hearings yet — add one from a case page.")}</p>
+      ) : (
+        <section className={ui.main}>
+          <div className={ui.rows}>
+            {shown.map(({ c, h, state }) => {
+              const u = h.updateId ? c.a.lawyer?.updates.find((x) => x.updateId === h.updateId) : undefined;
+              const isOpen = open === h.hearingId && !h.updateId;
+              return (
+                <Row key={h.hearingId} label={formatDateTime(h.at, lang)}>
+                  <a className={styles.mono} href={`#cases/${c.a.applicationId}`}>
+                    {c.a.caseId ?? c.a.applicationId}
+                  </a>
+                  <HearingTag state={state} />
+                  <span className={ui.sub}>
+                    {h.court}
+                    {h.purpose ? ` · ${h.purpose}` : ""} · {c.a.data.applicant.fullName ?? "—"}
+                  </span>
+                  {u ? (
+                    <div style={{ flexBasis: "100%", display: "flex", flexWrap: "wrap", gap: 6 }}>
+                      <UpdateSummary u={u} />
+                    </div>
+                  ) : isOpen ? (
+                    <div style={{ flexBasis: "100%", marginTop: "var(--s-2)" }}>
+                      {state === "UPCOMING" ? (
+                        <Banner tone="warn" icon="⏩">
+                          {tx(`প্রোটোটাইপ: শুনানির তারিখ ${formatDateTime(h.at, lang)} — আগেই প্রতিবেদন দিচ্ছেন।`, `Prototype: the hearing date is ${formatDateTime(h.at, lang)} — you are reporting early.`)}
+                        </Banner>
+                      ) : null}
+                      <UpdateForm a={c.a} hearing={h} />
+                      <button type="button" className={ui.textBtn} onClick={() => setOpen(null)}>
+                        {tx("বাতিল", "Cancel")}
+                      </button>
+                    </div>
+                  ) : (
+                    <div style={{ flexBasis: "100%" }}>
+                      <Button variant={state === "UPCOMING" ? "secondary" : undefined} onClick={() => setOpen(h.hearingId)}>
+                        {state === "UPCOMING" ? tx("▶ এখন উপস্থিত হন ও প্রতিবেদন দিন (প্রোটোটাইপ)", "▶ Attend now & report (prototype)") : tx("উপস্থিতি ও প্রতিবেদন দিন", "Record attendance & report")}
+                      </Button>
+                    </div>
+                  )}
+                </Row>
+              );
+            })}
+          </div>
+        </section>
+      )}
     </>
   );
 }
@@ -906,6 +1066,9 @@ function CaseView({ id, embedded = false }: { id: string; embedded?: boolean }) 
         </div>
       </header>
       )}
+      <div style={{ marginTop: "var(--s-3)" }}>
+        <AiSummary applicationId={a.applicationId} role="LAWYER" />
+      </div>
 
       {offered ? (
         <OfferCard a={a} s={s!} />
@@ -1001,6 +1164,10 @@ function CaseView({ id, embedded = false }: { id: string; embedded?: boolean }) 
                           <span className={ui.sub}>
                             {tx("প্রতিবেদনের শেষ সময়", "Report due")} {formatDateTime(h.updateDueAt, lang)}
                           </span>
+                        ) : own && state === "UPCOMING" && s!.status === "ACCEPTED" ? (
+                          <div style={{ flexBasis: "100%" }}>
+                            <EarlyReport a={a} hearing={h} />
+                          </div>
                         ) : null}
                       </Row>
                     );

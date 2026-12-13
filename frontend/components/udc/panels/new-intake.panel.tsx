@@ -183,6 +183,10 @@ export function UdcNewIntakePanel({ role = "udc" }: { role?: string }) {
       /* storage failure — the workspace will retry on submit */
     }
     router.push(`/dashboard/${role}/intake/${intake.temporaryId}`);
+    // Workspace uses hash routing — flip to the intake hash so the panel renders.
+    if (typeof window !== "undefined") {
+      window.location.hash = `intake/${intake.temporaryId}`;
+    }
   }
 
   // Indicator colour + label
